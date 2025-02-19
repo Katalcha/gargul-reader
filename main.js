@@ -48,7 +48,7 @@ function printLootLog(formattedLog) {
 }
 
 async function main() {
-    const lootData = await parseLootLog('./files/raid1.json');
+    const lootData = await parseLootLog('./input/lootlog1.json');
     const reformattedLootData = reformatLootLog(lootData);
     const readableLog = printLootLog(reformattedLootData);
     console.log(readableLog);
