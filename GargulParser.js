@@ -3,8 +3,8 @@ import fs from 'fs/promises';
 export class GargulParser {
     constructor() {
         this._lootData = [];
+
         this._awardedToFilter = ['|de|'];
-        
         this._itemIDFilter = {
             '[Geißelstein des Verderbers]': 12843, 
             '[Sternrubin]': 7910, 
@@ -21,41 +21,19 @@ export class GargulParser {
         };
     }
 
-    get lootData() {
-        return this._lootData;
-    }
-    
-    get awardedToFilter() {
-        return this._awardedToFilter;
-    }
-    
-    get itemIDFilter() {
-        return this._itemIDFilter;
-    }
-    
-    get dateFormats() {
-        return this._dateFormats;
-    }
+    get lootData() { return this._lootData; }
+    get awardedToFilter() { return this._awardedToFilter; }
+    get itemIDFilter() { return this._itemIDFilter; }
+    get dateFormats() { return this._dateFormats; }
 
-    set lootData(newLootData) {
-        this._lootData = newLootData;
-    }
+    set lootData(newLootData) { this._lootData = newLootData; }
+    set awardedToFilter(newFilter) { this._awardedToFilter = newFilter; }
+    set itemIDFilter(newFilter) { this._itemIDFilter = newFilter; }
+    set dateFormats(newFormats) { this._dateFormats = newFormats; }
 
-    set awardedToFilter(newFilter) {
-        this._awardedToFilter = newFilter;
-    }
-
-    set itemIDFilter(newFilter) {
-        this._itemIDFilter = newFilter;
-    }
-
-    set dateFormats(newFormats) {
-        this._dateFormats = newFormats;
-    }
-
-    async loadLogFile(file) {
+    async loadLogFile(fileURI) {
         try {
-            const data = await fs.readFile(file, 'utf-8');
+            const data = await fs.readFile(fileURI, 'utf-8');
             const logFile = JSON.parse(data);
             
             this._createLootData(logFile);
@@ -67,17 +45,7 @@ export class GargulParser {
 
     _createLootData(logFile) {
         let lootData = [];
-        for (let item of logFile) {
-            // filter disentchant and therefore most of green items
-            if (this._awardedToFilter.includes(item.awardedTo)) {
-                continue;
-            }
-
-            // filter other green items
-            if (Object.values(this._itemIDFilter).includes(item.itemID)) {
-                continue;
-            }
-
+        for (const item of logFile) {
             let date = new Date(item.timestamp * 1000);
             let datePart = date.toLocaleDateString('de-DE', this.dateFormats.date);
             let day = date.toLocaleDateString('de-DE', this.dateFormats.day).replace('.', '');
@@ -89,6 +57,7 @@ export class GargulParser {
                 "itemLink": item.itemLink,
                 "received": item.received,
                 "fullTimestamp": `${datePart} - ${day}, ${time}`,
+                "unix": item.timestamp,
                 "time": `${time}`,
                 "day": `${day}`,
                 "date": `${datePart}`
@@ -102,31 +71,56 @@ export class GargulParser {
     printLootData() {
         let itemLog = "";
         for (const item of this.lootData) {
-            const dateString = item.fullTimestamp;
-            const playerName = item.awardedTo.padEnd(13, ' ');
-            const awardedItem = item.itemLink.padEnd(45, ' ');
-            const itemID = item.itemID;
-            itemLog += `[${dateString}]: ${playerName} erhielt: ${awardedItem} (${itemID}) \n`;
+            itemLog += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(13, ' ')} erhielt: ${item.itemLink.padEnd(45, ' ')} (${item.itemID}) \n`;
+        }
+        console.log(itemLog);
+    }
+
+    printSubLootData(date) {
+        let itemLog = "";
+        console.log(date);
+        console.log(date.toLocaleDateString('de-DE', this.dateFormats.date))
+        for (const item of this.lootData) {
+            const now = new Date(item.unix * 1000);
+            if (now > date) {
+                itemLog += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(13, ' ')} erhielt: ${item.itemLink.padEnd(45, ' ')} (${item.itemID}) \n`;
+            }
         }
         console.log(itemLog);
     }
 
     printPlayerLootData(playerName) {
         let playerLootData = [];
+        let report = "";
+        let AtieshCount = 0;
+        
+        const playerFound = this.lootData.find(entry => entry.awardedTo === playerName);
+        if (!playerFound) {
+            console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
+            return;
+        }
+
         for (const item of this.lootData) {
             if (item.awardedTo !== playerName) {
+                continue;
+            }
+
+            // filter out disentchant and therefore most of green items
+            if (this._awardedToFilter.includes(item.awardedTo)) {
+                continue;
+            }
+    
+            // filter out other green items
+            if (Object.values(this._itemIDFilter).includes(item.itemID)) {
                 continue;
             }
             playerLootData.push(item);
         }
 
         if (playerLootData[0] === undefined) {
-            console.log(`${playerName} war nicht Anwesend oder hat kein Item erhalten.\n`);
-            return;
+            report += `${playerName} hat kein relevantes Item bekommen.\n`;
         }
 
-        let report = "";
-        let AtieshCount = 0;
         for (const item of playerLootData) {
             const isAinthe = item.awardedTo === 'Ainthe' && item.itemID === 22726;
             if (isAinthe) {
@@ -150,13 +144,21 @@ export class GargulParser {
     printAllPlayersLootData() {
         let nameList = [];
         for (const item of this.lootData) {
+            if (this._awardedToFilter.includes(item.awardedTo)) {
+                continue;
+            }
             nameList.push(item.awardedTo);
         }
-
+        nameList.sort();
+        
         nameList = new Set(nameList);
+        console.log(`Spieler im Logfile:\n`);
+        for (const playerName of nameList) {
+            console.log(playerName);
+        }
+        console.log();
         for (const playerName of nameList) {
             this.printPlayerLootData(playerName);
         }
-
     }
 }
