@@ -57,7 +57,71 @@ export class Item {
         return;
     }
 
-    printRolls() {
+    printRollsByAmount(sortBy = "DESC") {
+        if (this.item === undefined) {
+            console.error("Eintrag ist undefiniert.");
+            return;
+        }
+        const currentItem = this.item.itemLink;
+        const currentItemID = this.item.itemID;
+        const toSorted = [...this.item.rolls].sort((a, b) => {
+            if (sortBy === "DESC") {
+                return b.amount - a.amount;
+            } else if (sortBy === "ASC") {
+                return a.amount - b.amount;
+            } else {
+                return;
+            }
+        });
 
+        console.log(`Item: ${currentItem} (${currentItemID})`);
+        toSorted.forEach(roll => {
+            let playerClass = "";
+            switch(roll.class) {
+                case "warrior":
+                    playerClass = "(Krieger)";
+                    break;
+                case "mage":
+                    playerClass = "(Magier)";
+                    break;
+                case "hunter":
+                    playerClass = "(Jäger)";
+                    break;
+                case "rogue":
+                    playerClass = "(Schurke)";
+                    break;
+                case "priest":
+                    playerClass = "(Priester)";
+                    break;
+                case "shaman":
+                    playerClass = "(Schamane)";
+                    break;
+                case "paladin":
+                    playerClass = "(Paladin)";
+                    break;
+                case "druid":
+                    playerClass = "(Druide)";
+                    break;
+                case "warlock":
+                    playerClass = "(Hexenmeister)";
+                    break;
+                default:
+                    playerClass = "(Malte)";
+                    break;
+            }
+
+            let classification = "";
+            if (roll.classification === "MS") {
+                classification = '"Main-Spec"'.padStart(13, ' ').padEnd(15, ' ');
+            } else if (roll.classification === "OS") {
+                classification = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' ');
+            }
+
+            let amount = String(roll.amount);
+            console.log(`       ${roll.player.padEnd(15, ' ')} ${playerClass.padEnd(15, ' ')} ${`würfelte`.padEnd(10, ' ')} ${amount.padStart(3, ' ')} auf ${classification}`);
+            return;
+        });
+        console.log();
+        return;
     }
 }

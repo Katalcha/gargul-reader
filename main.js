@@ -19,6 +19,11 @@ async function main() {
     // GP.printAllPlayersLootDataFrom(date);
 
     // GP.lootData.forEach(item => item.printInfo());
+    // GP.lootData[0].printRollsByAmount();
+    // GP.lootData[0].printRollsByAmount("DESC");
+    // GP.lootData[0].printRollsByAmount("ASC");
+
+    GP.lootData.forEach(item => item.printRollsByAmount());
 }
 
 main();
