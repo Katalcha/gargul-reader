@@ -18,7 +18,7 @@ async function main() {
     // GP.printAllPlayersLootDataUntil(date);
     // GP.printAllPlayersLootDataFrom(date);
 
-
+    // GP.lootData.forEach(item => item.printInfo());
 }
 
 main();
