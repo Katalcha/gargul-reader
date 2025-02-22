@@ -1,12 +1,19 @@
 import fs from 'fs/promises';
-import { Item } from './Item.js';
+import { GargulItem } from './GargulItem.js';
 
 export class GargulParser {
-    constructor() {
-        this._lootData = [];
+    #lootData;
+    #awardedToFilter;
+    #itemIDFilter;
+    #dateFormats;
+    #loadedLog;
 
-        this._awardedToFilter = ['|de|'];
-        this._itemIDFilter = {
+    constructor() {
+        this.#loadedLog = undefined;
+        this.#lootData = [];
+
+        this.#awardedToFilter = ['|de|'];
+        this.#itemIDFilter = {
             '[Geißelstein des Verderbers]': 12843, 
             '[Sternrubin]': 7910, 
             '[Eterniumschließkassette]': 5760, 
@@ -15,28 +22,37 @@ export class GargulParser {
             '[Kriegsfürst 5]': 19262,
         };
 
-        this._dateFormats = {
+        this.#dateFormats = {
             date: { day: '2-digit', month: '2-digit', year: '2-digit' },
             day: { weekday: 'short' },
             time: { hour: '2-digit', minute: '2-digit', hour12: false },
         };
     }
 
-    get lootData() { return this._lootData; }
-    get awardedToFilter() { return this._awardedToFilter; }
-    get itemIDFilter() { return this._itemIDFilter; }
-    get dateFormats() { return this._dateFormats; }
+    get loadedLog() { return this.#loadedLog; }
+    get lootData() { return this.#lootData; }
+    get awardedToFilter() { return this.#awardedToFilter; }
+    get itemIDFilter() { return this.#itemIDFilter; }
+    get dateFormats() { return this.#dateFormats; }
 
-    set lootData(newLootData) { this._lootData = newLootData; }
-    set awardedToFilter(newFilter) { this._awardedToFilter = newFilter; }
-    set itemIDFilter(newFilter) { this._itemIDFilter = newFilter; }
-    set dateFormats(newFormats) { this._dateFormats = newFormats; }
+    set loadedLog(newLoadedLog) { this.#loadedLog = newLoadedLog; }
+    set lootData(newLootData) { this.#lootData = newLootData; }
+    set awardedToFilter(newFilter) { this.#awardedToFilter = newFilter; }
+    set itemIDFilter(newFilter) { this.#itemIDFilter = newFilter; }
+    set dateFormats(newFormats) { this.#dateFormats = newFormats; }
 
-    async loadLogFile(fileURI) {
+    async loadLog(fileURI) {
         try {
             const data = await fs.readFile(fileURI, 'utf-8');
             const logFile = JSON.parse(data);
-            logFile.forEach(logFileItem => this.lootData.push(new Item(logFileItem)));
+            this.#loadedLog = logFile;
+            
+            const lootData = [];
+            logFile.forEach((logFileItem) => {
+                lootData.push(new GargulItem(logFileItem));
+            });
+            
+            this.lootData = lootData;
         } catch (error) {
             console.error('Error reading File:', error);
         }
@@ -83,8 +99,8 @@ export class GargulParser {
 
         for (const entry of this.lootData) {
             if (entry.item.awardedTo !== playerName) { continue; }
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this._itemIDFilter).includes(entry.item.itemID)) { continue; }
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
             playerLootData.push(entry.item);
         }
 
@@ -118,8 +134,8 @@ export class GargulParser {
 
         for (const entry of this.lootData) {
             if (entry.item.awardedTo !== playerName) { continue; }
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this._itemIDFilter).includes(entry.item.itemID)) { continue; }
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
             if (new Date(entry.item.unix) < date) {
                 playerLootData.push(entry.item);
             }
@@ -157,8 +173,8 @@ export class GargulParser {
 
         for (const entry of this.lootData) {
             if (entry.item.awardedTo !== playerName) { continue; }
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this._itemIDFilter).includes(entry.item.itemID)) { continue; }
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
             if (new Date(entry.item.unix) >= date) {
                 playerLootData.push(entry.item);
             }
@@ -186,7 +202,7 @@ export class GargulParser {
     printAllPlayersLootData() {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
                 continue;
             }
             nameList.push(entry.item.awardedTo);
@@ -203,7 +219,7 @@ export class GargulParser {
     printAllPlayersLootDataUntil(date) {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
                 continue;
             }
             nameList.push(entry.item.awardedTo);
@@ -220,7 +236,7 @@ export class GargulParser {
     printAllPlayersLootDataFrom(date) {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this._awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
                 continue;
             }
             nameList.push(entry.item.awardedTo);

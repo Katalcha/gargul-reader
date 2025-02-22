@@ -1,17 +1,19 @@
-export class Item {
+export class GargulItem {
+    #data;
+
     constructor(logItem) {
-        this._item = this._createItem(logItem);
+        this.#data = this.#createItem(logItem);
     }
 
-    set item(newLogItem) {
-        this._item = newLogItem;
+    get data() {
+        return this.#data;
     }
 
-    get item() {
-        return this._item;
+    set data(newLogItem) {
+        this.#data = newLogItem;
     }
 
-    _createItem(logItem) {
+    #createItem(logItem) {
         const date = new Date(logItem.timestamp * 1000);
         const datePart = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
         const dayPart = date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
@@ -34,37 +36,40 @@ export class Item {
     }
 
     printInfo() {
-        if (this.item === undefined) {
+        if (this.data === undefined) {
             console.error("Eintrag ist undefiniert.");
             return;
         }
 
         let rollType = "";
-        if (this.item.winningRollType === "MS") {
+        if (this.data.winningRollType === "MS") {
             rollType = '"Main-Spec"'.padStart(13, ' ').padEnd(15, ' ');
-        } else if (this.item.winningRollType === "OS") {
+        } else if (this.data.winningRollType === "OS") {
             rollType = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' ');
-        } else if (this.item.winningRollType === undefined && this.item.awardedTo === "|de|") {
+        } else if (this.data.winningRollType === undefined && this.data.awardedTo === "|de|") {
             rollType = '"Disentchant"'.padStart(15, ' ').padEnd(15, ' ');
-        } else if (this.item.winningRollType === undefined) {
+        } else if (this.data.winningRollType === undefined) {
             rollType = '"Sonstiges"'.padStart(13, ' ').padEnd(15, ' ');
         } 
 
-        const wasReceived = this.item.received ? "an".padEnd(10, ' ') : "NICHT AN".padEnd(10, ' ');
-        const PlayerName = this.item.awardedTo === "|de|" ? "den Entzauberer" : this.item.awardedTo;
+        const wasReceived = this.data.received ? "an".padEnd(10, ' ') : "NICHT AN".padEnd(10, ' ');
+        const PlayerName = this.data.awardedTo === "|de|" ? "den Entzauberer" : this.data.awardedTo;
         
-        console.log(`[${this.item.fullTimestamp}]: ${this.item.itemLink.padEnd(45, ' ')} ${`(${this.item.itemID})`.padEnd(10, ' ')} wurde als ${rollType} ${wasReceived} ${PlayerName.padEnd(17, ' ')} verteilt.`);
+        console.log(`[${this.data.fullTimestamp}]: ${this.data.itemLink.padEnd(45, ' ')} ${`(${this.data.itemID})`.padEnd(10, ' ')} wurde als ${rollType} ${wasReceived} ${PlayerName.padEnd(17, ' ')} verteilt.`);
         return;
     }
 
     printRollsByAmount(sortBy = "DESC") {
-        if (this.item === undefined) {
+        if (this.data === undefined) {
             console.error("Eintrag ist undefiniert.");
             return;
         }
-        const currentItem = this.item.itemLink;
-        const currentItemID = this.item.itemID;
-        const toSorted = [...this.item.rolls].sort((a, b) => {
+        const currentItem = this.data.itemLink;
+        const currentItemWinner = this.data.awardedTo === "|de|" 
+            ? "den Entzauberer"
+            : this.data.awardedTo;
+        const currentItemID = this.data.itemID;
+        const toSorted = [...this.data.rolls].sort((a, b) => {
             if (sortBy === "DESC") {
                 return b.amount - a.amount;
             } else if (sortBy === "ASC") {
@@ -74,7 +79,7 @@ export class Item {
             }
         });
 
-        console.log(`Item: ${currentItem} (${currentItemID})`);
+        console.log(`Item: ${currentItem} (${currentItemID}) zugeteilt an ${currentItemWinner}`);
         toSorted.forEach(roll => {
             let playerClass = "";
             switch(roll.class) {
