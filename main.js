@@ -2,7 +2,7 @@ import { GargulParser } from "./GargulParser.js";
 
 async function main() {    
     const GP = new GargulParser();
-    await GP.loadLog('./input/lootlog_ID_1_2.json');
+    await GP.loadLog('./input/AQ40_23_02_25.json');
     const date = new Date().setFullYear(2025, 1, 12);
     
     // GP.printLootData();
@@ -17,14 +17,14 @@ async function main() {
     // GP.printAllPlayersLootDataUntil(date);
     // GP.printAllPlayersLootDataFrom(date);
 
-    // console.log(GP.lootData[0].item);
+    // console.log(GP.lootData[1].data);
 
-    // GP.lootData.forEach(item => item.printInfo());
+    GP.lootData.forEach(item => item.printInfo());
     // GP.lootData[0].printRollsByAmount();
     // GP.lootData[0].printRollsByAmount("DESC");
     // GP.lootData[0].printRollsByAmount("ASC");
 
-    GP.lootData.forEach(item => item.printRollsByAmount());
+    // GP.lootData.forEach(item => item.printRollsByAmount());
 }
 
 main();

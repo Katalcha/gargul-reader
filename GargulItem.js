@@ -46,6 +46,8 @@ export class GargulItem {
             rollType = '"Main-Spec"'.padStart(13, ' ').padEnd(15, ' ');
         } else if (this.data.winningRollType === "OS") {
             rollType = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' ');
+        } else if (this.data.winningRollType === "Raid OS") {
+            rollType = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' ');
         } else if (this.data.winningRollType === undefined && this.data.awardedTo === "|de|") {
             rollType = '"Disentchant"'.padStart(15, ' ').padEnd(15, ' ');
         } else if (this.data.winningRollType === undefined) {
