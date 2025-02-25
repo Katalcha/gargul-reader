@@ -20,6 +20,9 @@ export class GargulParser {
             '[Pläne: Strahlende Gamaschen]': 12713, 
             '[Essenz des Untodes]': 12808, 
             '[Kriegsfürst 5]': 19262,
+            '[Muster: Teufelsstoffkapuze]': 14496,
+            '[Aquamarin]': 7909,
+            '[Makelloser schwarzer Diamant]': 18335,
         };
 
         this.#dateFormats = {
@@ -61,7 +64,7 @@ export class GargulParser {
     printLootData() {
         let itemLog = "";
         for (const entry of this.lootData) {
-            itemLog += `[${entry.item.fullTimestamp}]: ${entry.item.awardedTo === '|de|' ? 'Entzauberer'.padEnd(15, ' ') : entry.item.awardedTo.padEnd(15, ' ') } erhielt: ${entry.item.itemLink.padEnd(45, ' ')} (${entry.item.itemID}) \n`;
+            itemLog += `[${entry.data.fullTimestamp}]: ${entry.data.awardedTo === '|de|' ? 'Entzauberer'.padEnd(15, ' ') : entry.data.awardedTo.padEnd(15, ' ') } erhielt: ${entry.data.itemLink.padEnd(45, ' ')} (${entry.data.itemID}) \n`;
         }
         console.log(itemLog);
     }
@@ -69,8 +72,8 @@ export class GargulParser {
     printLootDataUntil(date) {
         let itemLog = "";
         for (const entry of this.lootData) {
-            if (new Date(entry.item.unix) < date) {
-                itemLog += `[${entry.item.fullTimestamp}]: ${entry.item.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : entry.item.awardedTo.padEnd(15, ' ')} erhielt: ${entry.item.itemLink.padEnd(45, ' ')} (${entry.item.itemID}) \n`;
+            if (new Date(entry.data.unix) < date) {
+                itemLog += `[${entry.data.fullTimestamp}]: ${entry.data.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : entry.data.awardedTo.padEnd(15, ' ')} erhielt: ${entry.data.itemLink.padEnd(45, ' ')} (${entry.data.itemID}) \n`;
             }
         }
         console.log(itemLog);
@@ -79,8 +82,8 @@ export class GargulParser {
     printLootDataFrom(date) {
         let itemLog = "";
         for (const entry of this.lootData) {
-            if (new Date(entry.item.unix) >= date) {
-                itemLog += `[${entry.item.fullTimestamp}]: ${entry.item.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : entry.item.awardedTo.padEnd(15, ' ') } erhielt: ${entry.item.itemLink.padEnd(45, ' ')} (${entry.item.itemID}) \n`;
+            if (new Date(entry.data.unix) >= date) {
+                itemLog += `[${entry.data.fullTimestamp}]: ${entry.data.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : entry.data.awardedTo.padEnd(15, ' ') } erhielt: ${entry.data.itemLink.padEnd(45, ' ')} (${entry.data.itemID}) \n`;
             }
         }
         console.log(itemLog);
@@ -91,17 +94,17 @@ export class GargulParser {
         let report = "";
         let AtieshCount = 0;
         
-        const playerFound = this.lootData.find(entry => entry.item.awardedTo === playerName);
+        const playerFound = this.lootData.find(entry => entry.data.awardedTo === playerName);
         if (!playerFound) {
             console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
             return;
         }
 
         for (const entry of this.lootData) {
-            if (entry.item.awardedTo !== playerName) { continue; }
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
-            playerLootData.push(entry.item);
+            if (entry.data.awardedTo !== playerName) { continue; }
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.data.itemID)) { continue; }
+            playerLootData.push(entry.data);
         }
 
         if (playerLootData[0] === undefined) {
@@ -111,7 +114,7 @@ export class GargulParser {
         for (const item of playerLootData) {
             const isAinthe = item.awardedTo === 'Ainthe' && item.itemID === 22726;
             if (isAinthe) { AtieshCount++; }
-            report += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(15, ' ')} erhielt: ${item.itemLink.padEnd(34, ' ')} (${item.itemID}) \n`;
+            report += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(15, ' ')} erhielt: ${item.itemLink.padEnd(39, ' ')} (${item.itemID}) \n`;
         }
 
         if (AtieshCount > 0) {
@@ -126,18 +129,18 @@ export class GargulParser {
         let report = "";
         let AtieshCount = 0;
 
-        const playerFound = this.lootData.find(entry => entry.item.awardedTo === playerName);
+        const playerFound = this.lootData.find(entry => entry.data.awardedTo === playerName);
         if (!playerFound) {
             console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
             return;
         }
 
         for (const entry of this.lootData) {
-            if (entry.item.awardedTo !== playerName) { continue; }
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
-            if (new Date(entry.item.unix) < date) {
-                playerLootData.push(entry.item);
+            if (entry.data.awardedTo !== playerName) { continue; }
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.data.itemID)) { continue; }
+            if (new Date(entry.data.unix) < date) {
+                playerLootData.push(entry.data);
             }
         }
 
@@ -165,18 +168,18 @@ export class GargulParser {
         let report = "";
         let AtieshCount = 0;
 
-        const playerFound = this.lootData.find(entry => entry.item.awardedTo === playerName);
+        const playerFound = this.lootData.find(entry => entry.data.awardedTo === playerName);
         if (!playerFound) {
             console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
             return;
         }
 
         for (const entry of this.lootData) {
-            if (entry.item.awardedTo !== playerName) { continue; }
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) { continue; }
-            if (Object.values(this.#itemIDFilter).includes(entry.item.itemID)) { continue; }
-            if (new Date(entry.item.unix) >= date) {
-                playerLootData.push(entry.item);
+            if (entry.data.awardedTo !== playerName) { continue; }
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(entry.data.itemID)) { continue; }
+            if (new Date(entry.data.unix) >= date) {
+                playerLootData.push(entry.data);
             }
         }
 
@@ -202,10 +205,10 @@ export class GargulParser {
     printAllPlayersLootData() {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) {
                 continue;
             }
-            nameList.push(entry.item.awardedTo);
+            nameList.push(entry.data.awardedTo);
         }
         nameList.sort();
         
@@ -219,10 +222,10 @@ export class GargulParser {
     printAllPlayersLootDataUntil(date) {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) {
                 continue;
             }
-            nameList.push(entry.item.awardedTo);
+            nameList.push(entry.data.awardedTo);
         }
         nameList.sort();
 
@@ -236,10 +239,10 @@ export class GargulParser {
     printAllPlayersLootDataFrom(date) {
         let nameList = [];
         for (const entry of this.lootData) {
-            if (this.#awardedToFilter.includes(entry.item.awardedTo)) {
+            if (this.#awardedToFilter.includes(entry.data.awardedTo)) {
                 continue;
             }
-            nameList.push(entry.item.awardedTo);
+            nameList.push(entry.data.awardedTo);
         }
         nameList.sort();
 
