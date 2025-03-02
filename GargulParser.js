@@ -14,6 +14,8 @@ export class GargulParser {
 
         this.#awardedToFilter = ['|de|'];
         this.#itemIDFilter = {
+            '[Muster: Runenverzierte Lederhose]': 15765,
+            '[Kodex: Gebet der Seelenstärke II]': 17414,
             '[Geißelstein des Verderbers]': 12843, 
             '[Sternrubin]': 7910, 
             '[Eterniumschließkassette]': 5760, 
