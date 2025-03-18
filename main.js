@@ -1,30 +1,44 @@
 import { GargulParser } from "./GargulParser.js";
 
 async function main() {    
-    const GP = new GargulParser();
-    await GP.loadLog('./input/Naxx_02_03_25.json');
+    const gargulParser = new GargulParser();
+    await gargulParser.init('./input/Naxx_16_03_25.json');
+
+    // gargulParser.printAllPlayersLootData();
+    
     const date = new Date().setFullYear(2025, 1, 12);
     const date2 = new Date(1740515346 * 1000);
-    // GP.printLootData();
-    // GP.printLootDataUntil(date);
-    // GP.printLootDataFrom(date);
     
-    // GP.printPlayerLootData('Ainthe');
-    // GP.printPlayerLootDataUntil('Ainthe', date);
-    // GP.printPlayerLootDataFrom('Ainthe', date);
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    // gargulParser.printLootData();
+    // gargulParser.printLootDataUntil(date);
+    // gargulParser.printLootDataFrom(date);
+    
+    // gargulParser.printPlayerLootData('Ainthe');
+    // gargulParser.printPlayerLootDataUntil('Ainthe', date);
+    // gargulParser.printPlayerLootDataFrom('Ainthe', date);
 
-    GP.printAllPlayersLootData()
-    // GP.printAllPlayersLootDataUntil(date2);
-    // GP.printAllPlayersLootDataFrom(date2);
+    // gargulParser.printAllPlayersLootDataUntil(date2);
+    // gargulParser.printAllPlayersLootDataFrom(date2);
 
-    // GP.lootData[1].printInfo();
+    // gargulParser.items[1].printInfo();
 
-    // GP.lootData.forEach(item => item.printInfo());
-    // GP.lootData[4].printRollsByAmount();
-    // GP.lootData[0].printRollsByAmount("DESC");
-    // GP.lootData[0].printRollsByAmount("ASC");
+    // gargulParser.items.forEach(item => item.printInfo());
+    // gargulParser.items[4].printRollsByAmount();
+    // gargulParser.items[0].printRollsByAmount("DESC");
+    // gargulParser.items[0].printRollsByAmount("ASC");
 
-    // GP.lootData.forEach(item => item.printRollsByAmount());
+    // gargulParser.items.forEach(item => item.printRollsByAmount());
 }
 
 main();
