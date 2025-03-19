@@ -13,14 +13,45 @@ export class GargulItem {
         const datePart = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
         const dayPart = date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
         const timePart = date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', hour12: false });
+        
+        let rollType = "";
+        switch(logItem.winningRollType) {
+            case "MS":
+                rollType = "Main-Spec";
+                break;
+            case "OS":
+                rollType = "Off-Spec";
+                break;
+            case "Raid OS":
+                rollType = "Off-Spec";
+            case undefined:
+                if (logItem.awardedTo === "|de|") {
+                    rollType = "Disentchant";
+                    break;
+                } else if (logItem.itemID === 22726) {
+                    rollType = "Legendary-Quest";
+                    break;
+                } else {
+                    rollType = "Sonstiges";
+                    break;
+                }
+            default:
+                rollType = "Undefiniert";
+        }
+
+        let awardedTo = logItem.awardedTo.replace('-WildGrowth', '');
+        if (awardedTo === "|de|") {
+            awardedTo = "Entzauberer";
+        }
+
         const newItem = {
             rolls: [ ...logItem.Rolls ],
             awardedBy: logItem.awardedBy.replace('-WildGrowth', ''),
-            awardedTo: logItem.awardedTo.replace('-WildGrowth', ''),
+            awardedTo: awardedTo,
             itemID: logItem.itemID,
             itemLink: logItem.itemLink,
             received: logItem.received,
-            winningRollType: logItem.winningRollType,
+            winningRollType: rollType,
             unix: logItem.timestamp * 1000,
             fullTimestamp: `${datePart} - ${dayPart}, ${timePart}`,
             time: `${timePart}`,
@@ -37,19 +68,10 @@ export class GargulItem {
             return err;
         }
 
-        let rollType = "";
-        if (this.#data.winningRollType === "MS") { rollType = '"Main-Spec"'.padStart(13, ' ').padEnd(15, ' '); } 
-        else if (this.#data.winningRollType === "OS") { rollType = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' '); }
-        else if (this.#data.winningRollType === "Raid OS") { rollType = '"Off-Spec"'.padStart(12, ' ').padEnd(15, ' '); }
-        else if (this.#data.winningRollType === undefined && this.#data.awardedTo === "|de|") { rollType = '"Disentchant"'.padStart(15, ' ').padEnd(15, ' '); }
-        else if (this.#data.winningRollType === undefined) { rollType = '"Sonstiges"'.padStart(13, ' ').padEnd(15, ' '); } 
+        const wasReceived = this.#data.received ? "erhielt".padEnd(13, ' ') : "ERHIELT NICHT".padEnd(8, ' ');
 
-        const wasReceived = this.#data.received ? "an".padEnd(8, ' ') : "NICHT AN".padEnd(8, ' ');
-        const PlayerName = this.#data.awardedTo === "|de|" ? "den Entzauberer" : this.#data.awardedTo;
+        const logLine = `[${this.#data.fullTimestamp}]: ${this.#data.awardedTo.padEnd(17, ' ')} ${wasReceived} ${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(45, ' ')} als ${this.#data.winningRollType}`;
         
-        const logLine = `[${this.#data.fullTimestamp}]: ${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(45, ' ')} wurde als ${rollType} ${wasReceived} ${PlayerName.padEnd(17, ' ')} verteilt`;
-
-        // console.log(logLine);
         return logLine;
     }
 
@@ -60,17 +82,27 @@ export class GargulItem {
             return err;
         }
 
-        const currentItem = this.#data.itemLink;
-        const currentItemWinner = this.#data.awardedTo === "|de|" ? "den Entzauberer" : this.#data.awardedTo;
-        const currentItemID = this.#data.itemID;
+        let logLine = "";
+
+        if (this.#data.rolls.length === 0) {
+            if (this.#data.winningRollType === "Sonstiges") {
+                logLine += `${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(35, ' ')} direkt an ${this.#data.awardedTo.padEnd(12, ' ')} mit Grund "unrelevantes Item"\n`;
+            } else if (this.#data.winningRollType === "Legendary-Quest") {
+                logLine += `${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(35, ' ')} direkt an ${this.#data.awardedTo.padEnd(12, ' ')} mit Grund "${this.#data.winningRollType}"\n`;
+            } else if (this.#data.awardedTo === "Entzauberer") {
+                logLine += `${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(35, ' ')} direkt an ${this.#data.awardedTo.padEnd(12, ' ')} mit Grund "Disentchant"\n`;
+            } else {
+                logLine += `${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(35, ' ')} direkt an ${this.#data.awardedTo.padEnd(12, ' ')} OHNE ERSICHTLICHEN GRUND\n`;
+            }
+            return logLine;
+        }
+
         const toSorted = [...this.#data.rolls].sort((a, b) => {
             if (sortBy === "DESC") { return b.amount - a.amount; }
             else if (sortBy === "ASC") { return a.amount - b.amount; } 
-            else { return; }
         });
         
-        let logLine = "";
-        logLine += `\n${currentItem} (${currentItemID}) zugeteilt an ${currentItemWinner}\n`;
+        logLine += `${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(35, ' ')} an ${this.#data.awardedTo}:\n`;
         toSorted.forEach(roll => {
             let playerClass = "";
             switch(roll.class) {
@@ -114,7 +146,7 @@ export class GargulItem {
             logLine += `\t${roll.player.padEnd(15, ' ')} ${playerClass.padEnd(15, ' ')} ${`würfelte`.padEnd(10, ' ')} ${amount.padStart(3, ' ')} auf ${classification}\n`;
             return;
         });
-        // console.log(logLine);
+
         return logLine;
     }
 }

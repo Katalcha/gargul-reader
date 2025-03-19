@@ -36,14 +36,15 @@ export class GargulReader {
     }
 
     get items() { return this.#items; }
+    
     get awardedToFilter() { return this.#awardedToFilter; }
+    set awardedToFilter(newFilter) { this.#awardedToFilter = newFilter; }
+    
     get itemIDFilter() { return this.#itemIDFilter; }
+    set itemIDFilter(newFilter) { this.#itemIDFilter = newFilter; }
+    
     get dateFormats() { return this.#dateFormats; }
-
-    // set items(newItems) { this.#items = newItems; }
-    // set awardedToFilter(newFilter) { this.#awardedToFilter = newFilter; }
-    // set itemIDFilter(newFilter) { this.#itemIDFilter = newFilter; }
-    // set dateFormats(newFormats) { this.#dateFormats = newFormats; }
+    set dateFormats(newFormats) { this.#dateFormats = newFormats; }
 
     async init(fileURI) {
         await this.gargulIO.loadLog(fileURI);
@@ -57,18 +58,24 @@ export class GargulReader {
                 this.#items.push(new GargulItem(item));
                 convertedItems++;
             });
-            console.log(`Successful created ${convertedItems} Items.`);
+            console.log(`\nSuccessful created ${convertedItems} Items\n`);
         } catch (e) {
             console.error('Error during creation:\n', e);
         }
     }
 
     printLootData() {
-        let itemLog = "";
+        // let itemLog = "";
+        // for (const item of this.#items) {
+        //     itemLog += `[${item.data.fullTimestamp}]: ${item.data.awardedTo === '|de|' ? 'Entzauberer'.padEnd(15, ' ') : item.data.awardedTo.padEnd(15, ' ') } erhielt: ${item.data.itemLink.padEnd(45, ' ')} (${item.data.itemID}) \n`;
+        // }
+        // console.log(itemLog);
+
+        let lootData = "";
         for (const item of this.#items) {
-            itemLog += `[${item.data.fullTimestamp}]: ${item.data.awardedTo === '|de|' ? 'Entzauberer'.padEnd(15, ' ') : item.data.awardedTo.padEnd(15, ' ') } erhielt: ${item.data.itemLink.padEnd(45, ' ')} (${item.data.itemID}) \n`;
+            lootData += item.printInfo() + "\n";
         }
-        console.log(itemLog);
+        console.log(lootData);
     }
 
     printLootDataUntil(date) {
