@@ -1,12 +1,12 @@
-import { GargulParser } from "./classes/GargulParser.js";
+import { GargulReader } from "./classes/GargulReader.js";
 
 main();
 
 async function main() {    
-    const gargulParser = new GargulParser();
-    await gargulParser.init('./data/input/Naxx_16_03_25.json');
+    const gargulReader = new GargulReader();
+    await gargulReader.init('./data/input/Naxx_16_03_25.json');
 
-    gargulParser.printAllPlayersLootData();
+    gargulReader.printAllPlayersLootData();
     
     const date = new Date().setFullYear(2025, 1, 12);
     const date2 = new Date(1740515346 * 1000);

@@ -1,7 +1,7 @@
 import { IO } from './io/IO.js'
 import { Item } from './item/Item.js';
 
-export class GargulParser {
+export class GargulReader {
     #items;
     #awardedToFilter;
     #itemIDFilter;

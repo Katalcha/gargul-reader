@@ -1,7 +1,7 @@
 {
-  "name": "gargul-parser",
+  "name": "gargul-reader",
   "version": "0.0.1",
-  "description": "a quick and dirty gargul parser.",
+  "description": "a quick and dirty gargul-log reader.",
   "license": "UNLICENSED",
   "author": "R.Evers",
   "type": "module",
