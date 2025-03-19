@@ -8,7 +8,6 @@ export class IO {
     }
 
     get loadedLog() { return this.#loadedLog }
-    // set loadedLog(newLoadedLog) { this.#loadedLog = newLoadedLog }
     
     async loadLog(fileURI) {
         try {

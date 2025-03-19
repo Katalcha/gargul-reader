@@ -24,6 +24,9 @@ export class GargulParser {
             '[Muster: Teufelsstoffkapuze]': 14496,
             '[Aquamarin]': 7909,
             '[Makelloser schwarzer Diamant]': 18335,
+            '[Muster: Teufelsstoffrobe]': 14506,
+            '[Foliant des Frostzauberschutzes V]': 22890,
+            '[Muster: Teufelsstoffschultern]': 14508,
         };
         this.#dateFormats = {
             date: { day: '2-digit', month: '2-digit', year: '2-digit' },
@@ -44,13 +47,13 @@ export class GargulParser {
 
     async init(fileURI) {
         await this.io.loadLog(fileURI);
-        this.createItems(this.io);
+        this.#createItems(this.io.loadedLog);
     }
 
-    createItems(reader) {
+    #createItems(reader) {
         try {
             let convertedItems = 0;
-            reader.loadedLog.forEach(item => {
+            reader.forEach(item => {
                 this.#items.push(new Item(item));
                 convertedItems++;
             });
