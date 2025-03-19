@@ -1,5 +1,5 @@
-import { GargulReader } from './GargulReader.js';
-import { GargulItem } from './GargulItem.js';
+import { IO } from './io/IO.js'
+import { Item } from './item/Item.js';
 
 export class GargulParser {
     #items;
@@ -8,6 +8,8 @@ export class GargulParser {
     #dateFormats;
 
     constructor() {
+        this.io = new IO();
+        
         this.#items = [];
         this.#awardedToFilter = ['|de|'];
         this.#itemIDFilter = {
@@ -28,8 +30,6 @@ export class GargulParser {
             day: { weekday: 'short' },
             time: { hour: '2-digit', minute: '2-digit', hour12: false },
         };
-
-        this.reader = new GargulReader();
     }
 
     get items() { return this.#items; }
@@ -37,21 +37,21 @@ export class GargulParser {
     get itemIDFilter() { return this.#itemIDFilter; }
     get dateFormats() { return this.#dateFormats; }
 
-    set items(newItems) { this.#items = newItems; }
-    set awardedToFilter(newFilter) { this.#awardedToFilter = newFilter; }
-    set itemIDFilter(newFilter) { this.#itemIDFilter = newFilter; }
-    set dateFormats(newFormats) { this.#dateFormats = newFormats; }
+    // set items(newItems) { this.#items = newItems; }
+    // set awardedToFilter(newFilter) { this.#awardedToFilter = newFilter; }
+    // set itemIDFilter(newFilter) { this.#itemIDFilter = newFilter; }
+    // set dateFormats(newFormats) { this.#dateFormats = newFormats; }
 
     async init(fileURI) {
-        await this.reader.loadLog(fileURI);
-        this.createItems(this.reader);
+        await this.io.loadLog(fileURI);
+        this.createItems(this.io);
     }
 
     createItems(reader) {
         try {
             let convertedItems = 0;
             reader.loadedLog.forEach(item => {
-                this.#items.push(new GargulItem(item));
+                this.#items.push(new Item(item));
                 convertedItems++;
             });
             console.log(`Successful created ${convertedItems} Items.`);

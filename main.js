@@ -1,14 +1,17 @@
-import { GargulParser } from "./GargulParser.js";
+import { GargulParser } from "./classes/GargulParser.js";
+
+main();
 
 async function main() {    
     const gargulParser = new GargulParser();
     await gargulParser.init('./input/Naxx_16_03_25.json');
 
-    // gargulParser.printAllPlayersLootData();
+    gargulParser.printAllPlayersLootData();
     
     const date = new Date().setFullYear(2025, 1, 12);
     const date2 = new Date(1740515346 * 1000);
     
+    // gargulParser.io.writeReport("output/", "NULL", "19-03-25", "txt", "This is a Test Report");
     
     
     
@@ -40,5 +43,3 @@ async function main() {
 
     // gargulParser.items.forEach(item => item.printRollsByAmount());
 }
-
-main();

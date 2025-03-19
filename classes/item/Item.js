@@ -1,4 +1,4 @@
-export class GargulItem {
+export class Item {
     #data;
 
     constructor(logItem) {
