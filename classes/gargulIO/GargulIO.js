@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 
-export class IO {
+export class GargulIO {
     #loadedLog;
 
     constructor() {

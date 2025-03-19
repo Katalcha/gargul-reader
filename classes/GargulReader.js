@@ -1,5 +1,5 @@
-import { IO } from './io/IO.js'
-import { Item } from './item/Item.js';
+import { GargulIO } from './gargulIO/GargulIO.js'
+import { GargulItem } from './gargulItem/GargulItem.js';
 
 export class GargulReader {
     #items;
@@ -8,7 +8,7 @@ export class GargulReader {
     #dateFormats;
 
     constructor() {
-        this.io = new IO();
+        this.gargulIO = new GargulIO();
         
         this.#items = [];
         this.#awardedToFilter = ['|de|'];
@@ -46,15 +46,15 @@ export class GargulReader {
     // set dateFormats(newFormats) { this.#dateFormats = newFormats; }
 
     async init(fileURI) {
-        await this.io.loadLog(fileURI);
-        this.#createItems(this.io.loadedLog);
+        await this.gargulIO.loadLog(fileURI);
+        this.#createItems(this.gargulIO);
     }
 
-    #createItems(reader) {
+    #createItems(gargulIO) {
         try {
             let convertedItems = 0;
-            reader.forEach(item => {
-                this.#items.push(new Item(item));
+            gargulIO.loadedLog.forEach(item => {
+                this.#items.push(new GargulItem(item));
                 convertedItems++;
             });
             console.log(`Successful created ${convertedItems} Items.`);
