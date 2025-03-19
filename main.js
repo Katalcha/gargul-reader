@@ -4,7 +4,7 @@ main();
 
 async function main() {    
     const gargulParser = new GargulParser();
-    await gargulParser.init('./input/Naxx_16_03_25.json');
+    await gargulParser.init('./data/input/Naxx_16_03_25.json');
 
     gargulParser.printAllPlayersLootData();
     
