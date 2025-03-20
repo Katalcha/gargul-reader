@@ -11,7 +11,7 @@ export class GargulReader {
         this.gargulIO = new GargulIO();
         
         this.#items = [];
-        this.#awardedToFilter = ['|de|'];
+        this.#awardedToFilter = ['Entzauberer'];
         this.#itemIDFilter = {
             '[Muster: Runenverzierte Lederhose]': 15765,
             '[Kodex: Gebet der Seelenstärke II]': 17414,
@@ -64,76 +64,175 @@ export class GargulReader {
         }
     }
 
-    printLootData() {
-        // let itemLog = "";
-        // for (const item of this.#items) {
-        //     itemLog += `[${item.data.fullTimestamp}]: ${item.data.awardedTo === '|de|' ? 'Entzauberer'.padEnd(15, ' ') : item.data.awardedTo.padEnd(15, ' ') } erhielt: ${item.data.itemLink.padEnd(45, ' ')} (${item.data.itemID}) \n`;
-        // }
-        // console.log(itemLog);
-
-        let lootData = "";
+    getItemLog() {
+        let itemLog = [];
         for (const item of this.#items) {
-            lootData += item.printInfo() + "\n";
+            itemLog.push(item.getInfo());
         }
-        console.log(lootData);
-    }
+        return itemLog;
+    }    
 
-    printLootDataUntil(date) {
-        let itemLog = "";
+    getItemLogUntil(date) {
+        let itemLog = [];
         for (const item of this.#items) {
             if (new Date(item.data.unix) < date) {
-                itemLog += `[${item.data.fullTimestamp}]: ${item.data.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : item.data.awardedTo.padEnd(15, ' ')} erhielt: ${item.data.itemLink.padEnd(45, ' ')} (${item.data.itemID}) \n`;
+                itemLog.push(item.getInfo());
             }
         }
-        console.log(itemLog);
+        return itemLog;
     }
 
-    printLootDataFrom(date) {
-        let itemLog = "";
+    getItemLogFrom(date) {
+        let itemLog = [];
         for (const item of this.#items) {
             if (new Date(item.data.unix) >= date) {
-                itemLog += `[${item.data.fullTimestamp}]: ${item.data.awardedTo === '|de|' ? 'Der Entzauberer'.padEnd(15, ' ') : item.data.awardedTo.padEnd(15, ' ') } erhielt: ${item.data.itemLink.padEnd(45, ' ')} (${item.data.itemID}) \n`;
+                itemLog.push(item.getInfo());
             }
         }
-        console.log(itemLog);
+        return itemLog;
     }
 
-    printPlayerLootData(playerName) {
-        let playerLootData = [];
-        let report = "";
-        let AtieshCount = 0;
-        
+    getPlayerItemLog(playerName) {
+        let itemLog = [];
+
         const playerFound = this.#items.find(item => item.data.awardedTo === playerName);
         if (!playerFound) {
-            console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
-            return;
+            // const err = new Error(`"${playerName}" ist nicht im Log auffindbar oder war nicht anwesend. Ist der Name richtig geschrieben?`);
+            itemLog.push(null);
+            return itemLog;
         }
 
+        let playerLootData = [];
         for (const item of this.#items) {
             if (item.data.awardedTo !== playerName) { continue; }
             if (this.#awardedToFilter.includes(item.data.awardedTo)) { continue; }
             if (Object.values(this.#itemIDFilter).includes(item.data.itemID)) { continue; }
-            playerLootData.push(item.data);
+            playerLootData.push(item);
         }
 
-        if (playerLootData[0] === undefined) {
-            report += `${playerName} hat kein relevantes Item bekommen.\n`;
+        if (playerLootData.length === 0) {
+            itemLog.push(undefined)
+            return itemLog;
         }
 
         for (const item of playerLootData) {
-            const isAinthe = item.awardedTo === 'Ainthe' && item.itemID === 22726;
-            if (isAinthe) { AtieshCount++; }
-            report += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(15, ' ')} erhielt: ${item.itemLink.padEnd(39, ' ')} (${item.itemID}) \n`;
+            itemLog.push(item.getInfo());
+        }
+
+        return itemLog;
+    }
+
+   
+    printItemLog() {
+        if (this.#items.length < 1) {
+            console.error("Keine Daten eingelesen. Zuerst mit GargulReader.init(log.json) initialisieren.");
+            return;
+        }
+
+        let itemLog = "";
+        for (const item of this.#items) {
+            itemLog += `${item.getInfo()}\n`;
+        }
+        console.log(itemLog);
+    }
+
+    printItemLogUntil(date) {
+        let itemLog = "";
+        for (const item of this.#items) {
+            if (new Date(item.data.unix) < date) {
+                itemLog += `${item.getInfo()}\n`;
+            }
+        }
+        console.log(itemLog);
+    }
+
+    printItemLogFrom(date) {
+        let itemLog = "";
+        for (const item of this.#items) {
+            if (new Date(item.data.unix) >= date) {
+                itemLog += `${item.getInfo()}\n`;
+            }
+        }
+        console.log(itemLog);
+    }
+
+    printPlayerItemLog(playerName) {
+        let itemLog = "";
+
+        const playerFound = this.#items.find(item => item.data.awardedTo === playerName);
+        if (!playerFound) {
+            itemLog = `"${playerName}" ist nicht im Log auffindbar oder war nicht anwesend. Ist der Name richtig geschrieben?`;
+            console.error(itemLog);
+            return;
+        }
+
+        let playerLootData = [];
+        for (const item of this.#items) {
+            if (item.data.awardedTo !== playerName) { continue; }
+            if (this.#awardedToFilter.includes(item.data.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(item.data.itemID)) { continue; }
+            playerLootData.push(item);
+        }
+
+        if (playerLootData.length === 0) {
+            itemLog = `"${playerName}" hat kein relevantes Item bekommen.\n`;
+            console.log(itemLog);
+            return;
+        }
+
+        let AtieshCount = 0;
+        for (const item of playerLootData) {
+            const AtieshCollector = (item.awardedTo === 'Ainthe' || item.awardedTo === 'Terpenstein') && item.itemID === 22726;
+            if (AtieshCollector) { AtieshCount++; }
+            itemLog += `${item.getInfo()}\n`;
+        }
+
+        if (AtieshCount > 0) { itemLog += `Atiesh Bruchstückanzahl: ${AtieshCount} \n`; }
+
+        console.log(itemLog);
+    }
+
+    printPlayerItemLogUntil(playerName, date) {
+        let itemLog = "";
+
+        const playerFound = this.#items.find(item => item.data.awardedTo === playerName);
+        if (!playerFound) {
+            itemLog = `"${playerName}" ist nicht im Log auffindbar oder war nicht anwesend. Ist der Name richtig geschrieben?`;
+            console.error(itemLog);
+            return;
+        }
+
+        let playerLootData = [];
+        for (const item of this.#items) {
+            if (item.data.awardedTo !== playerName) { continue; }
+            if (this.#awardedToFilter.includes(item.data.awardedTo)) { continue; }
+            if (Object.values(this.#itemIDFilter).includes(item.data.itemID)) { continue; }
+            if (new Date(item.data.unix) < date) {
+                playerLootData.push(item.data);
+            }
+        }
+
+        if (playerLootData[0] === undefined) {
+            itemLog += `${playerName} hat kein relevantes Item bekommen.\n`;
+        }
+
+        let AtieshCount = 0;
+        for (const item of playerLootData) {
+            const AtieshCollector = item.awardedTo === 'Ainthe' && item.itemID === 22726;
+            if (AtieshCollector) {
+                AtieshCount++;
+            }
+            itemLog += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(15, ' ')} erhielt: ${item.itemLink.padEnd(34, ' ')} (${item.itemID}) \n`;
         }
 
         if (AtieshCount > 0) {
-            report += `Atiesh Bruchstückanzahl: ${AtieshCount} \n`;
+            itemLog += `Atiesh Bruchstückanzahl: ${AtieshCount} \n`;
         }
 
-        console.log(report);
+        console.log(itemLog);
     }
 
-    printPlayerLootDataUntil(playerName, date) {
+    printPlayerItemLogFrom(playerName, date) {
         let playerLootData = [];
         let report = "";
         let AtieshCount = 0;
@@ -148,7 +247,7 @@ export class GargulReader {
             if (item.data.awardedTo !== playerName) { continue; }
             if (this.#awardedToFilter.includes(item.data.awardedTo)) { continue; }
             if (Object.values(this.#itemIDFilter).includes(item.data.itemID)) { continue; }
-            if (new Date(item.data.unix) < date) {
+            if (new Date(item.data.unix) >= date) {
                 playerLootData.push(item.data);
             }
         }
@@ -172,46 +271,7 @@ export class GargulReader {
         console.log(report);
     }
 
-    printPlayerLootDataFrom(playerName, date) {
-        let playerLootData = [];
-        let report = "";
-        let AtieshCount = 0;
-
-        const playerFound = this.#items.find(item => item.data.awardedTo === playerName);
-        if (!playerFound) {
-            console.log(`${playerName} nicht im Log auffindbar.\nIst der Name richtig geschrieben?\n`);
-            return;
-        }
-
-        for (const item of this.#items) {
-            if (item.data.awardedTo !== playerName) { continue; }
-            if (this.#awardedToFilter.includes(item.data.awardedTo)) { continue; }
-            if (Object.values(this.#itemIDFilter).includes(item.data.itemID)) { continue; }
-            if (new Date(item.data.unix) >= date) {
-                playerLootData.push(item.data);
-            }
-        }
-
-        if (playerLootData[0] === undefined) {
-            report += `${playerName} hat kein relevantes Item bekommen.\n`;
-        }
-
-        for (const item of playerLootData) {
-            const isAinthe = item.awardedTo === 'Ainthe' && item.itemID === 22726;
-            if (isAinthe) {
-                AtieshCount++;
-            }
-            report += `[${item.fullTimestamp}]: ${item.awardedTo.padEnd(15, ' ')} erhielt: ${item.itemLink.padEnd(34, ' ')} (${item.itemID}) \n`;
-        }
-
-        if (AtieshCount > 0) {
-            report += `Atiesh Bruchstückanzahl: ${AtieshCount} \n`;
-        }
-
-        console.log(report);
-    }
-
-    printAllPlayersLootData() {
+    printAllPlayersItemLog() {
         let nameList = [];
         for (const item of this.#items) {
             if (this.#awardedToFilter.includes(item.data.awardedTo)) {
@@ -219,15 +279,15 @@ export class GargulReader {
             }
             nameList.push(item.data.awardedTo);
         }
+        
         nameList.sort();    
         nameList = new Set(nameList);
-        console.log();
         for (const playerName of nameList) {
-            this.printPlayerLootData(playerName);
+            this.printPlayerItemLog(playerName);
         }
     }
 
-    printAllPlayersLootDataUntil(date) {
+    printAllPlayersItemLogUntil(date) {
         let nameList = [];
         for (const item of this.#items) {
             if (this.#awardedToFilter.includes(item.data.awardedTo)) {
@@ -240,11 +300,11 @@ export class GargulReader {
         nameList = new Set(nameList);
         console.log();
         for (const playerName of nameList) {
-            this.printPlayerLootDataUntil(playerName, date);
+            this.printPlayerItemLogUntil(playerName, date);
         }
     }
 
-    printAllPlayersLootDataFrom(date) {
+    printAllPlayersItemLogFrom(date) {
         let nameList = [];
         for (const item of this.#items) {
             if (this.#awardedToFilter.includes(item.data.awardedTo)) {
@@ -257,7 +317,7 @@ export class GargulReader {
         nameList = new Set(nameList);
         console.log();
         for (const playerName of nameList) {
-            this.printPlayerLootDataFrom(playerName, date);
+            this.printPlayerItemLogFrom(playerName, date);
         }
     }
 }

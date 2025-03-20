@@ -61,7 +61,7 @@ export class GargulItem {
         return newItem;
     }
 
-    printInfo() {
+    getInfo() {
         if (this.#data === undefined) {
             const err = new Error("Eintrag ist undefiniert.");
             console.error(err);
@@ -75,7 +75,7 @@ export class GargulItem {
         return logLine;
     }
 
-    printRollsByAmount(sortBy = "DESC") {
+    getRollsByAmount(sortBy = "DESC") {
         if (this.#data === undefined) {
             const err = new Error("Eintrag ist undefiniert.");
             console.error(err);
