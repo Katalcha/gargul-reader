@@ -31,6 +31,6 @@ export class GargulIO {
             console.error(`Error writing file: ${e}`);
             return;
         }
-        console.log(`\nSuccessful output in:\t${location}${fileName}\n`);
+        console.log(`Successful operation!\nOutput in:\t${location}${fileName}\n`);
     }
 }

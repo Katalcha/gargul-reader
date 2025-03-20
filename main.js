@@ -12,7 +12,7 @@ async function main() {
     const date2 = new Date(1740515346 * 1000);
     const date3 = new Date();
     
-    // gargulReader.gargulIO.writeReport("data/output/", "NULL", "19-03-25", "txt", "This is a Test Report");
+    gargulReader.gargulIO.writeReport("data/output/", "NULL", "19-03-25", "txt", "This is a Test Report");
     
     
     
@@ -23,9 +23,9 @@ async function main() {
     // gargulReader.printItemLogUntil(date3);
     // gargulReader.printItemLogFrom(date);
     
-    gargulReader.printPlayerItemLog('Terpenstein');
-    gargulReader.printPlayerItemLog('Zanrooki');
-    gargulReader.printPlayerItemLog('Magal');
+    // gargulReader.printPlayerItemLog('Terpenstein');
+    // gargulReader.printPlayerItemLog('Zanrooki');
+    // gargulReader.printPlayerItemLog('Magal');
     
     // gargulReader.printPlayerItemLogUntil('Ainthe', date);
     // gargulReader.printPlayerItemLogFrom('Ainthe', date);
