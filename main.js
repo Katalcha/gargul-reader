@@ -19,13 +19,13 @@ async function main() {
     // PRINT METHODS //
     
     // gargulReader.printItemLog();
-    gargulReader.printAllPlayersItemLog();
+    // gargulReader.printAllPlayersItemLog();
     // gargulReader.printItemLogUntil(date3);
     // gargulReader.printItemLogFrom(date);
     
-    // gargulReader.printPlayerItemLog('Terpenstein');
-    // gargulReader.printPlayerItemLog('Zanrooki');
-    // gargulReader.printPlayerItemLog('Magal');
+    gargulReader.printPlayerItemLog('Terpenstein');
+    gargulReader.printPlayerItemLog('Zanrooki');
+    gargulReader.printPlayerItemLog('Magal');
     
     // gargulReader.printPlayerItemLogUntil('Ainthe', date);
     // gargulReader.printPlayerItemLogFrom('Ainthe', date);
@@ -53,7 +53,7 @@ async function main() {
     // const mag = gargulReader.getPlayerLootData('Magal');
     // console.log(mag);
 
-    
+
     // GARGULITEM METHODS //
 
     // console.log(gargulReader.items[1].getInfo());

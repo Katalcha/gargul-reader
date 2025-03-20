@@ -166,7 +166,7 @@ export class GargulReader {
         }
 
         if (playerLootData.length === 0) {
-            console.log(`"${playerName}" hat kein relevantes Item bekommen.\n`);
+            console.log(`"${playerName}" hat kein relevantes Item erhalten.\n`);
             return;
         }
 
