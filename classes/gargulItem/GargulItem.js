@@ -5,8 +5,8 @@ export class GargulItem {
         this.#data = this.#createItem(logItem);
     }
 
-    get data() { return this.#data; }
-    set data(newLogItem) { this.#data = newLogItem; }
+    get data() { return this.#data }
+    set data(newData) { this.#data = newData }
 
     #createItem(logItem) {
         const date = new Date(logItem.timestamp * 1000);
@@ -62,17 +62,19 @@ export class GargulItem {
     }
 
     getInfo() {
+        return this.data;
+    }
+
+    printInfo() {
         if (this.#data === undefined) {
-            const err = new Error("Eintrag ist undefiniert.");
-            console.error(err);
-            return err;
+            console.error("Eintrag ist undefiniert.");
+            return;
         }
 
         const wasReceived = this.#data.received ? "erhielt".padEnd(13, ' ') : "ERHIELT NICHT".padEnd(8, ' ');
-
         const logLine = `[${this.#data.fullTimestamp}]: ${this.#data.awardedTo.padEnd(17, ' ')} ${wasReceived} ${`(${this.#data.itemID})`.padEnd(8, ' ')} ${this.#data.itemLink.padEnd(45, ' ')} als ${this.#data.winningRollType}`;
-        
-        return logLine;
+
+        console.log(logLine);
     }
 
     getRollsByAmount(sortBy = "DESC") {
@@ -149,4 +151,6 @@ export class GargulItem {
 
         return logLine;
     }
+
+    printRollsByAmount(sortBy = "DESC") {}
 }
